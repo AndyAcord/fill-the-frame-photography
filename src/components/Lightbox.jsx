@@ -68,7 +68,14 @@ export default function Lightbox({ photo, currentIndex, totalPhotos, onClose, on
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#140e0b]/96 backdrop-blur-xl animate-in fade-in duration-200">
       {/* Top Header Bar */}
-      <div className="absolute top-0 inset-x-0 z-30 flex items-center justify-between p-4 sm:p-6 bg-gradient-to-b from-[#140e0b]/90 via-[#140e0b]/40 to-transparent pointer-events-none">
+      <div
+        className="absolute top-0 inset-x-0 z-30 flex items-center justify-between px-4 sm:px-6 pb-4 sm:pb-6 bg-gradient-to-b from-[#140e0b]/90 via-[#140e0b]/40 to-transparent pointer-events-none"
+        style={{
+          paddingTop: 'calc(1rem + env(safe-area-inset-top, 0px))',
+          paddingLeft: 'calc(1rem + env(safe-area-inset-left, 0px))',
+          paddingRight: 'calc(1rem + env(safe-area-inset-right, 0px))',
+        }}
+      >
         {/* Left: Clean Title & Counter (NO raw DSC tags!) */}
         <div className="pointer-events-auto flex items-center gap-3">
           <span className="font-display text-sm sm:text-base font-semibold text-espresso-text drop-shadow-xs">
@@ -146,7 +153,13 @@ export default function Lightbox({ photo, currentIndex, totalPhotos, onClose, on
         />
 
         {/* Minimal Copyright Watermark */}
-        <div className="absolute bottom-5 left-6 pointer-events-none z-20 hidden sm:flex items-center gap-2 text-[11px] text-espresso-muted/70 drop-shadow-xs">
+        <div
+          className="absolute bottom-5 left-6 pointer-events-none z-20 hidden sm:flex items-center gap-2 text-[11px] text-espresso-muted/70 drop-shadow-xs"
+          style={{
+            bottom: 'calc(1.25rem + env(safe-area-inset-bottom, 0px))',
+            left: 'calc(1.5rem + env(safe-area-inset-left, 0px))',
+          }}
+        >
           <ShieldCheck className="w-3.5 h-3.5 text-espresso-accent/70" />
           <span>{photo.copyright || '© Fill The Frame Photography'}</span>
         </div>
@@ -161,6 +174,9 @@ export default function Lightbox({ photo, currentIndex, totalPhotos, onClose, on
         }}
         aria-label="Previous photo"
         className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-30 p-3 sm:p-4 rounded-full bg-espresso-surface/80 hover:bg-espresso-card text-espresso-text border border-espresso-border backdrop-blur-xs shadow-xl transition-transform hover:scale-110 active:scale-95"
+        style={{
+          left: 'calc(0.75rem + env(safe-area-inset-left, 0px))',
+        }}
       >
         <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
       </button>
@@ -173,13 +189,22 @@ export default function Lightbox({ photo, currentIndex, totalPhotos, onClose, on
         }}
         aria-label="Next photo"
         className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 p-3 sm:p-4 rounded-full bg-espresso-surface/80 hover:bg-espresso-card text-espresso-text border border-espresso-border backdrop-blur-xs shadow-xl transition-transform hover:scale-110 active:scale-95"
+        style={{
+          right: 'calc(0.75rem + env(safe-area-inset-right, 0px))',
+        }}
       >
         <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
       </button>
 
       {/* Floating EXIF / Metadata Details Panel (Only shown when present!) */}
       {showDetails && hasExif && (
-        <div className="absolute bottom-5 right-4 sm:right-8 z-30 w-80 max-w-[calc(100vw-2rem)] p-4 rounded-2xl bg-espresso-surface/95 backdrop-blur-xl border border-espresso-border text-espresso-text text-xs shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200">
+        <div
+          className="absolute bottom-5 right-4 sm:right-8 z-30 w-80 max-w-[calc(100vw-2rem)] p-4 rounded-2xl bg-espresso-surface/95 backdrop-blur-xl border border-espresso-border text-espresso-text text-xs shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200"
+          style={{
+            bottom: 'calc(1.25rem + env(safe-area-inset-bottom, 0px))',
+            right: 'calc(1rem + env(safe-area-inset-right, 0px))',
+          }}
+        >
           <div className="flex items-center justify-between pb-3 mb-3 border-b border-espresso-border">
             <span className="font-display font-semibold text-espresso-text tracking-wider text-xs uppercase flex items-center gap-1.5">
               <Camera className="w-3.5 h-3.5 text-espresso-accent" />

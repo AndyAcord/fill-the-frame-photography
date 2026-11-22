@@ -8,7 +8,14 @@ export default function Footer() {
   };
 
   return (
-    <footer className="py-12 border-t border-clay-border/70 dark:border-espresso-border/70 bg-clay-bg dark:bg-espresso-bg text-clay-muted dark:text-espresso-muted text-xs transition-colors">
+    <footer
+      className="pt-12 pb-12 border-t border-clay-border/70 dark:border-espresso-border/70 bg-clay-bg dark:bg-espresso-bg text-clay-muted dark:text-espresso-muted text-xs transition-colors"
+      style={{
+        paddingBottom: 'calc(3rem + env(safe-area-inset-bottom, 0px))',
+        paddingLeft: 'env(safe-area-inset-left, 0px)',
+        paddingRight: 'env(safe-area-inset-right, 0px)',
+      }}
+    >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
         {/* Left: Minimal Copyright */}
         <p className="text-clay-text/90 dark:text-espresso-text/90 font-medium tracking-wide text-center sm:text-left">

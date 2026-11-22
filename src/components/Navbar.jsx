@@ -45,7 +45,14 @@ export default function Navbar({ activeTab, onTabSelect }) {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-clay-bg/95 dark:bg-espresso-bg/95 backdrop-blur-md border-b border-clay-border dark:border-espresso-border py-3.5 sm:py-4 transition-colors duration-300">
+    <header
+      className="sticky top-0 z-40 bg-clay-bg/95 dark:bg-espresso-bg/95 backdrop-blur-md border-b border-clay-border dark:border-espresso-border pb-3.5 sm:pb-4 transition-colors duration-300"
+      style={{
+        paddingTop: 'calc(0.875rem + env(safe-area-inset-top, 0px))',
+        paddingLeft: 'env(safe-area-inset-left, 0px)',
+        paddingRight: 'env(safe-area-inset-right, 0px)',
+      }}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between">
         {/* Left Side: Stacked Brand Lockup */}
         <button
