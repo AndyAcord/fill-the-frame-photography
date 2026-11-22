@@ -5,12 +5,12 @@ setlocal enabledelayedexpansion
 set "PATH=%LOCALAPPDATA%\Microsoft\WinGet\Packages\Git.MinGit_Microsoft.Winget.Source_8wekyb3d8bbwe\cmd;%LOCALAPPDATA%\Programs\Python\Python311;%LOCALAPPDATA%\Programs\Python\Python311\Scripts;%LOCALAPPDATA%\Programs\Nodejs;C:\Program Files\Git\cmd;%PATH%"
 
 echo ========================================================
-echo   Fill The Frame Photography - Update, Build ^& Push
+echo   Fill The Frame Photography - Update, Build ^& Deploy
 echo ========================================================
 echo.
 
 :: Step 1: Sync photos and update photos.json
-echo [1/4] Synchronizing photos and generating WebP renditions...
+echo [1/5] Synchronizing photos and generating WebP renditions...
 python sync_photos.py
 if %ERRORLEVEL% NEQ 0 (
     echo.
@@ -19,9 +19,12 @@ if %ERRORLEVEL% NEQ 0 (
     exit /b %ERRORLEVEL%
 )
 
-:: Step 2: Build static export for Cloudflare Pages verification
+:: Step 2: Build static export for Cloudflare Pages (cleaning stale cache first)
 echo.
-echo [2/4] Compiling static site export for Cloudflare Pages...
+echo [2/5] Compiling static site export to ./out/...
+if exist .next (
+    rmdir /s /q .next 2>nul
+)
 call npm run build
 if %ERRORLEVEL% NEQ 0 (
     echo.
@@ -30,9 +33,19 @@ if %ERRORLEVEL% NEQ 0 (
     exit /b %ERRORLEVEL%
 )
 
-:: Step 3: Stage public/photos and src/data/photos.json
+:: Step 3: Deploy ./out/ directly to Cloudflare Pages
 echo.
-echo [3/4] Staging photo assets and metadata for Git...
+echo [3/5] Deploying ./out/ to Cloudflare Pages...
+call npx wrangler pages deploy out --project-name=fill-the-frame-photography
+if %ERRORLEVEL% NEQ 0 (
+    echo.
+    echo [WARNING] Cloudflare Pages deploy returned an error code.
+    echo If login is needed, run: npx wrangler login
+)
+
+:: Step 4: Stage public/photos and src/data/photos.json
+echo.
+echo [4/5] Staging photo assets and metadata for Git...
 git add -A public/photos src/data/photos.json
 if %ERRORLEVEL% NEQ 0 (
     echo.
@@ -42,11 +55,11 @@ if %ERRORLEVEL% NEQ 0 (
 )
 
 :: Also stage core repository files and scripts if modified
-git add -A src/ .gitignore next.config.mjs Update_Website.bat sync_photos.py package.json
+git add -A src/ .gitignore next.config.mjs Update_Website.bat sync_photos.py package.json package-lock.json
 
-:: Step 4: Commit with timestamped message and push to GitHub
+:: Step 5: Commit with timestamped message and push to GitHub
 echo.
-echo [4/4] Committing and pushing to GitHub...
+echo [5/5] Committing and pushing to GitHub...
 
 :: Generate formatted timestamp
 for /f "tokens=2 delims==" %%I in ('wmic os get localdatetime /value 2^>nul') do set "DT=%%I"
@@ -87,7 +100,7 @@ if %ERRORLEVEL% NEQ 0 (
 
 echo.
 echo ========================================================
-echo   Website update, build, and Git sync complete!
+echo   Website update, build, Cloudflare deploy ^& Git sync complete!
 echo ========================================================
 echo.
 pause
