@@ -1,0 +1,51 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# Testing & Production Builds
+/.next/
+/out/
+/build
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Misc / System / Temp files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+*.pem
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Editor directories
+.vscode/
+.idea/
+
+# Local env files
+.env*.local
+.env
+
+# Exclude original camera source files from Git tracking so only optimized WebPs are tracked
+public/photos/**/*.jpg
+public/photos/**/*.jpeg
+public/photos/**/*.png
+public/photos/**/*.tif
+public/photos/**/*.tiff
+public/photos/**/*.cr2
+public/photos/**/*.cr3
+public/photos/**/*.nef
+public/photos/**/*.arw
+public/photos/**/*.dng
+public/photos/**/*.raw
+
+# Ensure WebP assets in public/photos are always tracked
+!public/photos/**/*.webp

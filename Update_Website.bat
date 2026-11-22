@@ -1,0 +1,93 @@
+@echo off
+setlocal enabledelayedexpansion
+
+:: Add Python, Node, and Git paths to session PATH if not already present
+set "PATH=%LOCALAPPDATA%\Microsoft\WinGet\Packages\Git.MinGit_Microsoft.Winget.Source_8wekyb3d8bbwe\cmd;%LOCALAPPDATA%\Programs\Python\Python311;%LOCALAPPDATA%\Programs\Python\Python311\Scripts;%LOCALAPPDATA%\Programs\Nodejs;C:\Program Files\Git\cmd;%PATH%"
+
+echo ========================================================
+echo   Fill The Frame Photography - Update, Build ^& Push
+echo ========================================================
+echo.
+
+:: Step 1: Sync photos and update photos.json
+echo [1/4] Synchronizing photos and generating WebP renditions...
+python sync_photos.py
+if %ERRORLEVEL% NEQ 0 (
+    echo.
+    echo [ERROR] Photo synchronization failed. Please check the error above.
+    pause
+    exit /b %ERRORLEVEL%
+)
+
+:: Step 2: Build static export for Cloudflare Pages verification
+echo.
+echo [2/4] Compiling static site export for Cloudflare Pages...
+call npm run build
+if %ERRORLEVEL% NEQ 0 (
+    echo.
+    echo [ERROR] Site build failed. Please check the error above.
+    pause
+    exit /b %ERRORLEVEL%
+)
+
+:: Step 3: Stage public/photos and src/data/photos.json
+echo.
+echo [3/4] Staging photo assets and metadata for Git...
+git add -A public/photos src/data/photos.json
+if %ERRORLEVEL% NEQ 0 (
+    echo.
+    echo [ERROR] Git add failed.
+    pause
+    exit /b %ERRORLEVEL%
+)
+
+:: Also stage core repository files and scripts if modified
+git add -A src/ .gitignore next.config.mjs Update_Website.bat sync_photos.py package.json
+
+:: Step 4: Commit with timestamped message and push to GitHub
+echo.
+echo [4/4] Committing and pushing to GitHub...
+
+:: Generate formatted timestamp
+for /f "tokens=2 delims==" %%I in ('wmic os get localdatetime /value 2^>nul') do set "DT=%%I"
+if not defined DT (
+    set "COMMIT_TIME=%DATE% %TIME%"
+) else (
+    set "YYYY=!DT:~0,4!"
+    set "MM=!DT:~4,2!"
+    set "DD=!DT:~6,2!"
+    set "HH=!DT:~8,2!"
+    set "MIN=!DT:~10,2!"
+    set "SEC=!DT:~12,2!"
+    set "COMMIT_TIME=!YYYY!-!MM!-!DD! !HH!:!MIN!:!SEC!"
+)
+
+git diff-index --quiet HEAD --
+if %ERRORLEVEL% NEQ 0 (
+    git commit -m "Update portfolio photos and metadata - !COMMIT_TIME!"
+    if %ERRORLEVEL% NEQ 0 (
+        echo [WARNING] Git commit returned an error or nothing to commit.
+    )
+) else (
+    echo No new changes to commit.
+)
+
+:: Push to remote
+echo Pushing changes to GitHub (git push)...
+git push origin main
+if %ERRORLEVEL% NEQ 0 (
+    git push
+    if %ERRORLEVEL% NEQ 0 (
+        echo.
+        echo [NOTE] If you have not connected your GitHub remote yet, run:
+        echo   git remote add origin https://github.com/USERNAME/REPO.git
+        echo   git push -u origin main
+    )
+)
+
+echo.
+echo ========================================================
+echo   Website update, build, and Git sync complete!
+echo ========================================================
+echo.
+pause

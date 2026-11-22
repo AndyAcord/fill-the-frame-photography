@@ -1,0 +1,85 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Warm Clay-Linen Background (#f5efe8) and Deep Soil/Umber Text (#2c211b) by Default */
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: #f5efe8;
+  color: #2c211b;
+  overflow-x: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Dark Mode: Deep Espresso-Soil Background (#191310) and Soft Bone Text (#f3ece4) */
+html.dark body {
+  background-color: #191310;
+  color: #f3ece4;
+}
+
+/* Terracotta / Clay Selection */
+::selection {
+  background: rgba(158, 86, 56, 0.25);
+  color: #2c211b;
+}
+
+html.dark ::selection {
+  background: rgba(199, 123, 88, 0.35);
+  color: #ffffff;
+}
+
+/* Custom Minimal Scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #ede3d8;
+}
+
+html.dark ::-webkit-scrollbar-track {
+  background: #191310;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d8c8b8;
+  border-radius: 4px;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #3d2e27;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9e5638;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #c77b58;
+}
+
+/* Editorial Serif Headings */
+.font-display {
+  font-family: 'Cormorant Garamond', 'Cinzel', Georgia, serif;
+}
+
+/* Hide scrollbars for clean category tabs */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
