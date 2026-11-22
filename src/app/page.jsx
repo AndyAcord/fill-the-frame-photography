@@ -123,7 +123,7 @@ export default function HomePage() {
   };
 
   return (
-    <main className="min-h-screen bg-clay-bg text-clay-text dark:bg-espresso-bg dark:text-espresso-text transition-colors duration-300">
+    <main className="min-h-screen bg-espresso-bg text-espresso-text dark:bg-espresso-bg dark:text-espresso-text transition-colors duration-300">
       {/* Top Navigation Bar with Links: Featured, Albums, Contact & Links */}
       <Navbar activeTab={activeTab} onTabSelect={handleTabSelect} />
 

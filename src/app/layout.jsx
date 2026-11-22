@@ -27,25 +27,29 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark">
       <head>
-        <meta name="theme-color" content="#f5efe8" />
+        <meta name="theme-color" content="#191310" />
         <script
           dangerouslySetInnerHTML={{
             __html: `
               try {
                 const storedTheme = localStorage.getItem('theme');
-                if (storedTheme === 'dark') {
-                  document.documentElement.classList.add('dark');
-                } else {
+                if (storedTheme === 'light') {
                   document.documentElement.classList.remove('dark');
+                  document.documentElement.classList.add('light');
+                } else {
+                  document.documentElement.classList.add('dark');
+                  document.documentElement.classList.remove('light');
                 }
-              } catch (_) {}
+              } catch (_) {
+                document.documentElement.classList.add('dark');
+              }
             `,
           }}
         />
       </head>
-      <body className="min-h-screen bg-clay-bg text-clay-text dark:bg-espresso-bg dark:text-espresso-text antialiased">
+      <body className="min-h-screen bg-espresso-bg text-espresso-text antialiased">
         {children}
       </body>
     </html>

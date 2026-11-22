@@ -5,18 +5,18 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: light dark;
+  color-scheme: dark light;
 }
 
 html {
   scroll-behavior: smooth;
 }
 
-/* Warm Clay-Linen Background (#f5efe8) and Deep Soil/Umber Text (#2c211b) by Default */
+/* Deep Espresso-Soil Background (#191310) and Soft Bone Text (#f3ece4) by Default */
 body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background-color: #f5efe8;
-  color: #2c211b;
+  background-color: #191310;
+  color: #f3ece4;
   overflow-x: hidden;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
@@ -25,6 +25,12 @@ body {
 html.dark body {
   background-color: #191310;
   color: #f3ece4;
+}
+
+/* Optional Light Mode: Warm Clay-Linen Background (#f5efe8) and Deep Umber Text (#2c211b) */
+html.light body {
+  background-color: #f5efe8;
+  color: #2c211b;
 }
 
 /* Terracotta / Clay Selection */

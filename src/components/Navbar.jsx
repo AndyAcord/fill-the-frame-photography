@@ -4,31 +4,35 @@ import { useState, useEffect } from 'react';
 import { Sun, Moon, Instagram, Menu, X, ArrowUpRight } from 'lucide-react';
 
 export default function Navbar({ activeTab, onTabSelect }) {
-  const [theme, setTheme] = useState('light');
+  const [theme, setTheme] = useState('dark');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     try {
       const stored = localStorage.getItem('theme');
-      if (stored === 'dark') {
-        setTheme('dark');
-        document.documentElement.classList.add('dark');
-      } else {
+      if (stored === 'light') {
         setTheme('light');
         document.documentElement.classList.remove('dark');
+        document.documentElement.classList.add('light');
+      } else {
+        setTheme('dark');
+        document.documentElement.classList.add('dark');
+        document.documentElement.classList.remove('light');
       }
     } catch (_) {}
   }, []);
 
   const toggleTheme = () => {
-    const next = theme === 'light' ? 'dark' : 'light';
+    const next = theme === 'dark' ? 'light' : 'dark';
     setTheme(next);
     try {
       localStorage.setItem('theme', next);
-      if (next === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
+      if (next === 'light') {
         document.documentElement.classList.remove('dark');
+        document.documentElement.classList.add('light');
+      } else {
+        document.documentElement.classList.add('dark');
+        document.documentElement.classList.remove('light');
       }
     } catch (_) {}
   };
