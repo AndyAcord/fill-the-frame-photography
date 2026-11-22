@@ -1,7 +1,18 @@
 'use client';
 
 import { useState } from 'react';
-import { Mail, Instagram, Copy, Check, Send, AlertCircle, ArrowUpRight } from 'lucide-react';
+import { Mail, Instagram, Copy, Check, Send, AlertCircle, ArrowUpRight, ExternalLink } from 'lucide-react';
+
+// ----------------------------------------------------------------------------
+// Web3Forms Configuration:
+// To receive form inquiries directly in your aeacord@gmail.com inbox:
+// 1. Get a free access key at https://web3forms.com (takes 15 seconds)
+// 2. Paste your access key below OR set NEXT_PUBLIC_WEB3FORMS_KEY in your environment
+// If left empty or if connection fails, the form automatically falls back to
+// opening the visitor's email client pre-filled with all inquiry details!
+// ----------------------------------------------------------------------------
+const WEB3FORMS_ACCESS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY || '';
+const DESTINATION_EMAIL = 'aeacord@gmail.com';
 
 export default function Contact() {
   const [copied, setCopied] = useState(false);
@@ -12,12 +23,10 @@ export default function Contact() {
     message: '',
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState(null); // 'success' | 'error' | null
-
-  const email = 'aeacord@gmail.com';
+  const [submitStatus, setSubmitStatus] = useState(null); // { type: 'success' | 'mailto' | 'error', message: string, mailtoUrl?: string }
 
   const copyEmail = () => {
-    navigator.clipboard.writeText(email);
+    navigator.clipboard.writeText(DESTINATION_EMAIL);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   };
@@ -27,42 +36,88 @@ export default function Contact() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  // Helper to build pre-filled mailto URL
+  const buildMailtoUrl = () => {
+    const subjectLine = `[Fill The Frame] ${formData.subject} from ${formData.name || 'Collector'}`;
+    const bodyContent =
+      `Name: ${formData.name}\n` +
+      `Email: ${formData.email}\n` +
+      `Inquiry Type: ${formData.subject}\n\n` +
+      `Message:\n${formData.message}\n\n` +
+      `---\nSent via Fill The Frame Photography (https://fill-the-frame-photography.pages.dev)`;
+
+    return `mailto:${DESTINATION_EMAIL}?subject=${encodeURIComponent(subjectLine)}&body=${encodeURIComponent(bodyContent)}`;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
     setSubmitStatus(null);
 
-    const formEndpoint = process.env.NEXT_PUBLIC_FORM_ENDPOINT;
+    const accessKey = WEB3FORMS_ACCESS_KEY.trim();
+    const mailtoUrl = buildMailtoUrl();
 
+    // FALLBACK 1: If no Web3Forms access key is configured yet, open pre-filled email client
+    if (!accessKey) {
+      // Trigger user's mail client directly
+      window.location.href = mailtoUrl;
+
+      setSubmitStatus({
+        type: 'mailto',
+        message: 'Opening your email client with your message pre-filled. Please click send to deliver to aeacord@gmail.com!',
+        mailtoUrl,
+      });
+      setIsSubmitting(false);
+      return;
+    }
+
+    // DIRECT SUBMISSION via Web3Forms API
     try {
-      if (formEndpoint) {
-        const response = await fetch(formEndpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            ...formData,
-            source: 'Fill The Frame Photography Portfolio',
-          }),
-        });
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: accessKey,
+          subject: `[Fill The Frame Portfolio] ${formData.subject} from ${formData.name}`,
+          from_name: formData.name,
+          replyto: formData.email,
+          name: formData.name,
+          email: formData.email,
+          inquiry_type: formData.subject,
+          message: formData.message,
+          to_email: DESTINATION_EMAIL,
+        }),
+      });
 
-        if (response.ok) {
-          setSubmitStatus('success');
-          setFormData({ name: '', email: '', subject: 'Print Request', message: '' });
-        } else {
-          setSubmitStatus('error');
-        }
-      } else {
-        // Fallback demo simulation when form endpoint is unconfigured
-        await new Promise((resolve) => setTimeout(resolve, 800));
-        setSubmitStatus('success');
+      const result = await response.json();
+
+      if (result.success) {
+        setSubmitStatus({
+          type: 'success',
+          message: 'Thank you! Your inquiry has been delivered directly to aeacord@gmail.com. Andrew will respond shortly.',
+        });
         setFormData({ name: '', email: '', subject: 'Print Request', message: '' });
+      } else {
+        // FALLBACK 2: If Web3Forms returns an error, open pre-filled mail client so inquiry is never lost
+        window.location.href = mailtoUrl;
+        setSubmitStatus({
+          type: 'mailto',
+          message: 'Could not send directly via form. We opened your email client with your message pre-filled to aeacord@gmail.com!',
+          mailtoUrl,
+        });
       }
     } catch (err) {
-      console.error('Contact form submission error:', err);
-      setSubmitStatus('error');
+      console.error('Contact form delivery error:', err);
+      // FALLBACK 3: On network exception, fall back to mailto client
+      window.location.href = mailtoUrl;
+      setSubmitStatus({
+        type: 'mailto',
+        message: 'Network issue. We opened your email app with your message pre-filled to aeacord@gmail.com!',
+        mailtoUrl,
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -96,10 +151,10 @@ export default function Contact() {
 
               <div className="flex items-center justify-between gap-3">
                 <a
-                  href={`mailto:${email}`}
+                  href={`mailto:${DESTINATION_EMAIL}`}
                   className="font-mono text-sm sm:text-base font-medium text-clay-text dark:text-espresso-text hover:text-clay-accent dark:hover:text-espresso-accent transition-colors truncate"
                 >
-                  {email}
+                  {DESTINATION_EMAIL}
                 </a>
 
                 <button
@@ -159,18 +214,38 @@ export default function Contact() {
                 Send an Inquiry
               </h3>
 
-              {/* Submit Confirmation Feedback */}
-              {submitStatus === 'success' && (
+              {/* Success Confirmation Feedback */}
+              {submitStatus?.type === 'success' && (
                 <div className="p-4 rounded-xl bg-clay-accent/15 dark:bg-espresso-accent/20 border border-clay-accent/30 dark:border-espresso-accent/30 text-clay-accent dark:text-espresso-accent text-xs flex items-center gap-3">
                   <Check className="w-4 h-4 shrink-0" />
-                  <span>Thank you! Your inquiry has been sent successfully. Andrew will respond shortly.</span>
+                  <span>{submitStatus.message}</span>
                 </div>
               )}
 
-              {submitStatus === 'error' && (
+              {/* Mailto Pre-filled Fallback Feedback */}
+              {submitStatus?.type === 'mailto' && (
+                <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs flex flex-col gap-2">
+                  <div className="flex items-center gap-2 font-medium">
+                    <Mail className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                    <span>{submitStatus.message}</span>
+                  </div>
+                  {submitStatus.mailtoUrl && (
+                    <a
+                      href={submitStatus.mailtoUrl}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold underline hover:text-amber-900 dark:hover:text-amber-100 transition-colors"
+                    >
+                      <span>Click here if your email app didn't open automatically</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
+              )}
+
+              {/* Error Feedback */}
+              {submitStatus?.type === 'error' && (
                 <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-3">
                   <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span>Unable to dispatch message directly. Please email aeacord@gmail.com.</span>
+                  <span>Unable to dispatch message directly. Please email {DESTINATION_EMAIL}.</span>
                 </div>
               )}
 

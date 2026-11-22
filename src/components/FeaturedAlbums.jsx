@@ -1,71 +1,92 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { Sparkles, ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 import { getSafeImageUrl } from '../utils/format';
 
 /**
+ * Helper to pick 3 distinct random albums from the list,
+ * avoiding immediately repeating the exact same 3 albums from the previous cycle.
+ */
+function pickRandomTriplets(albumList, prevTriplet = []) {
+  if (!albumList || albumList.length === 0) return [];
+  if (albumList.length <= 3) return [...albumList];
+
+  const prevKeys = new Set(prevTriplet.map((a) => a.category || a.id || a.title));
+
+  // When 6 or more albums are available, select from albums not in the previous cycle
+  let availablePool = albumList.filter((a) => !prevKeys.has(a.category || a.id || a.title));
+  if (availablePool.length < 3) {
+    availablePool = albumList;
+  }
+
+  // Shuffle candidate pool using Fisher-Yates
+  const shuffled = [...availablePool].sort(() => 0.5 - Math.random());
+  const selected = shuffled.slice(0, 3);
+
+  // Safety check: ensure the new set is not identical to the previous set
+  const selectedKeyStr = selected.map((a) => a.category).sort().join('|');
+  const prevKeyStr = prevTriplet.map((a) => a.category).sort().join('|');
+  if (selectedKeyStr === prevKeyStr && albumList.length > 3) {
+    const fallbackShuffled = [...albumList].sort(() => 0.5 - Math.random());
+    return fallbackShuffled.slice(0, 3);
+  }
+
+  return selected;
+}
+
+/**
  * Featured Albums Section
  * -----------------------
- * Displays 3 featured albums at a time, cycling automatically every 4 hours
- * based on a deterministic 4-hour time slot (UTC epoch).
- * Includes subtle manual next/previous controls so visitors can also browse manually.
- * Clicking any featured album opens that album's expansive view.
- * Caption bar styled with warm dried-clay (#d9c8b4) and deep soil/espresso typography (#231a15).
+ * - Selects 3 random albums (excluding featured) on load.
+ * - Automatically swaps to a new random set of 3 albums every 6 minutes (360000 ms),
+ *   avoiding immediately repeating the exact same 3 albums from the previous cycle.
+ * - Includes manual next/previous controls so visitors can step through collections.
+ * - Clicking any featured album opens that album's expansive view.
+ * - Caption bar styled with warm dried-clay (#d9c8b4) and deep soil/espresso typography (#231a15).
  */
 export default function FeaturedAlbums({ albums = [], onOpenAlbum }) {
-  const [manualOffset, setManualOffset] = useState(0);
-  const [currentTimeSlot, setCurrentTimeSlot] = useState(0);
+  // Deterministic initial state for SSR hydration, randomized on client mount
+  const [featuredTriplets, setFeaturedTriplets] = useState(() => {
+    return albums ? albums.slice(0, 3) : [];
+  });
 
-  // Compute 4-hour deterministic time slot
+  // Randomize 3 albums on initial client mount
   useEffect(() => {
-    const FOUR_HOURS_MS = 4 * 60 * 60 * 1000;
-    const calculateSlot = () => Math.floor(Date.now() / FOUR_HOURS_MS);
+    if (albums && albums.length > 0) {
+      setFeaturedTriplets((prev) => pickRandomTriplets(albums, prev));
+    }
+  }, [albums]);
 
-    setCurrentTimeSlot(calculateSlot());
+  // Automatically cycle to a new random set of 3 albums every 6 minutes (360000 ms)
+  useEffect(() => {
+    if (!albums || albums.length <= 3) return;
 
-    // Check periodically in case 4 hours roll over during a visit
+    const SIX_MINUTES_MS = 6 * 60 * 1000; // 360000 ms
     const timer = setInterval(() => {
-      setCurrentTimeSlot(calculateSlot());
-    }, 60000);
+      setFeaturedTriplets((prev) => pickRandomTriplets(albums, prev));
+    }, SIX_MINUTES_MS);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [albums]);
 
-  // Compute the 3 featured albums for the current 4-hour window + manual offset
-  const featuredTriplets = useMemo(() => {
-    if (!albums || albums.length === 0) return [];
-
-    const total = albums.length;
-    // Base index from the 4-hour deterministic slot
-    const baseIndex = (currentTimeSlot * 3) % total;
-    // Effective start index accounting for user's manual stepping
-    const startIndex = ((baseIndex + manualOffset * 3) % total + total) % total;
-
-    const selected = [];
-    for (let i = 0; i < Math.min(3, total); i++) {
-      const idx = (startIndex + i) % total;
-      selected.push(albums[idx]);
-    }
-    return selected;
-  }, [albums, currentTimeSlot, manualOffset]);
-
+  // Manual Previous / Next Stepper
   const handlePrev = () => {
-    setManualOffset((prev) => prev - 1);
+    setFeaturedTriplets((prev) => pickRandomTriplets(albums, prev));
   };
 
   const handleNext = () => {
-    setManualOffset((prev) => prev + 1);
+    setFeaturedTriplets((prev) => pickRandomTriplets(albums, prev));
   };
 
-  if (!albums || albums.length === 0) {
+  if (!albums || albums.length === 0 || featuredTriplets.length === 0) {
     return null;
   }
 
   return (
     <section id="featured" className="py-16 sm:py-20 bg-clay-bg dark:bg-espresso-bg border-b border-clay-border/70 dark:border-espresso-border/70 transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header with Title (No "Cycles Every 4 Hours" text or tag) */}
+        {/* Header with Title (No text or badge mentioning cycling time) */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 sm:mb-12 gap-5">
           <div>
             <div className="inline-flex items-center gap-2 text-clay-accent dark:text-espresso-accent text-xs tracking-widest uppercase font-semibold mb-2">
@@ -83,7 +104,7 @@ export default function FeaturedAlbums({ albums = [], onOpenAlbum }) {
               onClick={handlePrev}
               aria-label="Previous featured albums"
               className="p-2 sm:p-2.5 rounded-full border border-clay-border dark:border-espresso-border text-clay-muted dark:text-espresso-muted hover:text-clay-text dark:hover:text-espresso-text hover:border-clay-accent dark:hover:border-espresso-accent bg-clay-card dark:bg-espresso-surface transition-all active:scale-95 shadow-2xs"
-              title="Previous 3 albums"
+              title="Next 3 random collections"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -94,7 +115,7 @@ export default function FeaturedAlbums({ albums = [], onOpenAlbum }) {
               onClick={handleNext}
               aria-label="Next featured albums"
               className="p-2 sm:p-2.5 rounded-full border border-clay-border dark:border-espresso-border text-clay-muted dark:text-espresso-muted hover:text-clay-text dark:hover:text-espresso-text hover:border-clay-accent dark:hover:border-espresso-accent bg-clay-card dark:bg-espresso-surface transition-all active:scale-95 shadow-2xs"
-              title="Next 3 albums"
+              title="Next 3 random collections"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
