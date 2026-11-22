@@ -5,13 +5,10 @@ import { Mail, Instagram, Copy, Check, Send, AlertCircle, ArrowUpRight, External
 
 // ----------------------------------------------------------------------------
 // Web3Forms Configuration:
-// To receive form inquiries directly in your aeacord@gmail.com inbox:
-// 1. Get a free access key at https://web3forms.com (takes 15 seconds)
-// 2. Paste your access key below OR set NEXT_PUBLIC_WEB3FORMS_KEY in your environment
-// If left empty or if connection fails, the form automatically falls back to
-// opening the visitor's email client pre-filled with all inquiry details!
+// Form inquiries deliver directly to aeacord@gmail.com inbox without opening
+// the visitor's email client.
 // ----------------------------------------------------------------------------
-const WEB3FORMS_ACCESS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY || '';
+const WEB3FORMS_ACCESS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY || '237d0fda-caab-4a63-a47d-241a5484ded2';
 const DESTINATION_EMAIL = 'aeacord@gmail.com';
 
 export default function Contact() {
