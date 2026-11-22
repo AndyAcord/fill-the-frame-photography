@@ -35,6 +35,8 @@ yarn-error.log*
 .env
 
 # Exclude original camera source files from Git tracking so only optimized WebPs are tracked
+public/*.jpg
+public/*.jpeg
 public/photos/**/*.jpg
 public/photos/**/*.jpeg
 public/photos/**/*.png
