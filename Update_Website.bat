@@ -33,6 +33,10 @@ if %ERRORLEVEL% NEQ 0 (
     exit /b %ERRORLEVEL%
 )
 
+:: Clean unoptimized raw camera source files from ./out/photos so only optimized WebP assets are deployed (staying well under Cloudflare's 25 MB limit)
+echo Cleaning raw camera source images from ./out/photos...
+powershell -NoProfile -Command "Get-ChildItem -Path 'out\photos' -Include '*.jpg', '*.jpeg', '*.png', '*.tif', '*.tiff', '*.cr2', '*.nef', '*.arw', '*.dng', '*.raw' -Recurse -ErrorAction SilentlyContinue | Remove-Item -Force" 2>nul
+
 :: Step 3: Deploy ./out/ directly to Cloudflare Pages
 echo.
 echo [3/5] Deploying ./out/ to Cloudflare Pages...
