@@ -47,10 +47,10 @@ if %ERRORLEVEL% NEQ 0 (
     echo If login is needed, run: npx wrangler login
 )
 
-:: Step 4: Stage public/photos and src/data/photos.json
+:: Step 4: Stage public assets and src/data/photos.json
 echo.
 echo [4/5] Staging photo assets and metadata for Git...
-git add -A public/photos src/data/photos.json
+git add -A public/ src/data/photos.json
 if %ERRORLEVEL% NEQ 0 (
     echo.
     echo [ERROR] Git add failed.
@@ -59,7 +59,7 @@ if %ERRORLEVEL% NEQ 0 (
 )
 
 :: Also stage core repository files and scripts if modified
-git add -A src/ .gitignore next.config.mjs Update_Website.bat sync_photos.py package.json package-lock.json
+git add -A src/ .gitignore next.config.mjs Update_Website.bat sync_photos.py package.json package-lock.json README.md
 
 :: Step 5: Commit with timestamped message and push to GitHub
 echo.

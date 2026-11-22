@@ -23,10 +23,10 @@ A sleek, editorial single-page scrolling photography portfolio for **Fill The Fr
   - Floating EXIF / Metadata panel displaying Camera, Lens, Focal Length, Aperture, Shutter Speed, ISO, Date, and clickable GPS / Google Maps coordinates.
   - Visible copyright imprint (`© Fill The Frame Photography`).
 - **Contact & Inquiries Section**:
-  - `acordandrew@gmail.com` with one-click copy and feedback toast.
+  - `aeacord@gmail.com` with one-click copy and feedback toast.
   - Instagram link (`@acordandrew`).
   - Inquiry form wired for Web3Forms / Formspree with inquiry dropdown and confirmation feedback.
-- **Cloudflare Pages Static Export**: Pre-compiled static output in `./out/`.
+- **Custom Domain & Cloudflare Pages Static Export**: Pre-compiled static output in `./out/`, served on `https://filltheframephotography.org`.
 
 ---
 

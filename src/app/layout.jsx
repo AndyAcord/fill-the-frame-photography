@@ -1,6 +1,7 @@
 import './globals.css';
 
 export const metadata = {
+  metadataBase: new URL('https://filltheframephotography.org'),
   title: 'Fill The Frame Photography | Andrew Acord',
   description: 'Photographing Anything and Everything. Anywhere and Everywhere. Fine art landscapes, wildlife, portraits, and macro photography by Andrew Acord.',
   keywords: [
@@ -13,12 +14,22 @@ export const metadata = {
   ],
   authors: [{ name: 'Andrew Acord' }],
   creator: 'Fill The Frame Photography',
+  alternates: {
+    canonical: 'https://filltheframephotography.org',
+  },
   openGraph: {
     title: 'Fill The Frame Photography | Andrew Acord',
-    description: 'Photographing Anything and Everything. Anywhere and Everywhere.',
-    type: 'website',
-    locale: 'en_US',
+    description: 'Photographing Anything and Everything. Anywhere and Everywhere. Fine art landscapes, wildlife, portraits, and macro photography by Andrew Acord.',
+    url: 'https://filltheframephotography.org',
     siteName: 'Fill The Frame Photography',
+    locale: 'en_US',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Fill The Frame Photography | Andrew Acord',
+    description: 'Photographing Anything and Everything. Anywhere and Everywhere. Fine art landscapes, wildlife, portraits, and macro photography by Andrew Acord.',
+    creator: '@acordandrew',
   },
   icons: {
     icon: '/favicon.ico',

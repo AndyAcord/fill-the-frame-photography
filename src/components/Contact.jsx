@@ -41,7 +41,7 @@ export default function Contact() {
       `Email: ${formData.email}\n` +
       `Inquiry Type: ${formData.subject}\n\n` +
       `Message:\n${formData.message}\n\n` +
-      `---\nSent via Fill The Frame Photography (https://fill-the-frame-photography.pages.dev)`;
+      `---\nSent via Fill The Frame Photography (https://filltheframephotography.org)`;
 
     return `mailto:${DESTINATION_EMAIL}?subject=${encodeURIComponent(subjectLine)}&body=${encodeURIComponent(bodyContent)}`;
   };
