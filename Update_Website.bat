@@ -80,7 +80,7 @@ if %ERRORLEVEL% NEQ 0 (
     if %ERRORLEVEL% NEQ 0 (
         echo.
         echo [NOTE] If you have not connected your GitHub remote yet, run:
-        echo   git remote add origin https://github.com/USERNAME/REPO.git
+        echo   git remote add origin https://github.com/AndyAcord/fill-the-frame-photography.git
         echo   git push -u origin main
     )
 )
