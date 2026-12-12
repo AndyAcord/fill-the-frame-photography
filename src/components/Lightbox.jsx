@@ -14,6 +14,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { getSafeImageUrl, getCleanTitle, formatCategoryName } from '../utils/format';
+import ProtectedImage, { preventMediaAction } from './ProtectedImage';
 
 export default function Lightbox({ photo, currentIndex, totalPhotos, onClose, onPrev, onNext }) {
   const [isZoomed, setIsZoomed] = useState(false);
@@ -66,7 +67,10 @@ export default function Lightbox({ photo, currentIndex, totalPhotos, onClose, on
     photo.gps;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#140e0b]/96 backdrop-blur-xl animate-in fade-in duration-200">
+    <div
+      onContextMenu={preventMediaAction}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#140e0b]/96 backdrop-blur-xl animate-in fade-in duration-200"
+    >
       {/* Top Header Bar */}
       <div
         className="absolute top-0 inset-x-0 z-30 flex items-center justify-between px-4 sm:px-6 pb-4 sm:pb-6 bg-gradient-to-b from-[#140e0b]/90 via-[#140e0b]/40 to-transparent pointer-events-none"
@@ -133,24 +137,32 @@ export default function Lightbox({ photo, currentIndex, totalPhotos, onClose, on
 
       {/* Main Image Stage */}
       <div
-        className={`relative w-full h-full flex items-center justify-center p-4 sm:p-8 select-none overflow-auto ${
-          isZoomed ? 'cursor-zoom-out' : 'cursor-zoom-in'
-        }`}
+        className="protected-media relative w-full h-full flex items-center justify-center p-4 sm:p-8 select-none overflow-auto"
+        onContextMenu={preventMediaAction}
         onClick={(e) => {
           if (e.target === e.currentTarget) {
             onClose();
-          } else {
-            setIsZoomed(!isZoomed);
           }
         }}
       >
-        <img
-          src={safeFullUrl}
-          alt={cleanTitle || categoryTitle}
-          className={`max-w-full max-h-[88vh] object-contain transition-all duration-300 rounded-xs shadow-2xl ${
-            isZoomed ? 'scale-150 sm:scale-175' : 'scale-100'
+        <div
+          className={`protected-media relative z-10 inline-flex items-center justify-center max-w-full max-h-[88vh] select-none transition-transform duration-300 ${
+            isZoomed ? 'scale-150 sm:scale-175 cursor-zoom-out' : 'scale-100 cursor-zoom-in'
           }`}
-        />
+          onContextMenu={preventMediaAction}
+          onDragStart={preventMediaAction}
+          onClick={(e) => {
+            e.stopPropagation();
+            setIsZoomed((prev) => !prev);
+          }}
+        >
+          <ProtectedImage
+            src={safeFullUrl}
+            alt={cleanTitle || categoryTitle}
+            shieldClassName="z-10"
+            className="w-auto h-auto max-w-full max-h-[88vh] object-contain rounded-xs shadow-2xl"
+          />
+        </div>
 
         {/* Minimal Copyright Watermark */}
         <div

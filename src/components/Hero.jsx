@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { getSafeImageUrl } from '../utils/format';
+import ProtectedImage, { ProtectionShield, preventMediaAction } from './ProtectedImage';
 
 /**
  * Calm & Open Landscape Hero Banner
@@ -77,7 +78,8 @@ export default function Hero({ photos = [] }) {
   return (
     <section
       aria-label="Hero Landscape Banner"
-      className="relative w-full overflow-hidden flex items-center justify-center select-none bg-clay-surface/30 dark:bg-espresso-bg"
+      onContextMenu={preventMediaAction}
+      className="protected-media relative w-full overflow-hidden flex items-center justify-center select-none bg-clay-surface/30 dark:bg-espresso-bg"
     >
       {/* Background Slides with Natural Aspect Ratio & Height (w-full h-auto max-h-[540px]) */}
       <div className="relative w-full flex items-center justify-center">
@@ -92,9 +94,10 @@ export default function Hero({ photos = [] }) {
                 isActive ? 'opacity-100 relative' : 'opacity-0 absolute inset-0 pointer-events-none'
               }`}
             >
-              <img
+              <ProtectedImage
                 src={fullUrl}
                 alt="Fill The Frame Photography Landscape"
+                withShield={false}
                 className="w-full h-auto max-h-[540px] object-cover object-center"
                 style={{ maxHeight: '540px', objectFit: 'cover', objectPosition: 'center' }}
                 loading={index === 0 ? 'eager' : 'lazy'}
@@ -105,6 +108,9 @@ export default function Hero({ photos = [] }) {
 
         {/* Light, Targeted Overlay Wash (subtle bg-black/20 wash so highlights/midtones are never crushed dark or blown out) */}
         <div className="absolute inset-0 bg-black/20 pointer-events-none" />
+
+        {/* Transparent Protective Overlay Shield (beneath centered typography and stepper controls) */}
+        <ProtectionShield className="z-10" />
 
         {/* Centered Editorial Serif Typography with Soft Text Shadow */}
         <div className="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-4 sm:px-6 pointer-events-none">

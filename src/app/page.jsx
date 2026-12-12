@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Navbar from '../components/Navbar';
 import Hero from '../components/Hero';
 import FeaturedAlbums from '../components/FeaturedAlbums';
@@ -20,6 +20,18 @@ export default function HomePage() {
   const [selectedPhoto, setSelectedPhoto] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [currentList, setCurrentList] = useState(photosData);
+
+  // Prevent Ctrl+S / Cmd+S page/image saving shortcuts while browsing the galleries
+  useEffect(() => {
+    const handleSaveShortcut = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+      }
+    };
+
+    window.addEventListener('keydown', handleSaveShortcut);
+    return () => window.removeEventListener('keydown', handleSaveShortcut);
+  }, []);
 
   // Group all photos into albums with cover photos and exact counts (excluding featured),
   // preserving the exact master folder and subcategory order from photos.json

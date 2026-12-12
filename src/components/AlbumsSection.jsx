@@ -3,6 +3,7 @@
 import { useMemo, useState, useRef } from 'react';
 import { ArrowRight, ArrowLeft, Folder, FolderOpen, X, ChevronRight, ChevronLeft, Layers } from 'lucide-react';
 import { getSafeImageUrl, formatCategoryName, formatSubcategoryName, formatMasterFolderName } from '../utils/format';
+import ProtectedImage, { preventMediaAction } from './ProtectedImage';
 
 /**
  * Albums Section Component
@@ -319,10 +320,11 @@ export default function AlbumsSection({ photos = [], onOpenAlbum }) {
                   <div
                     key={sub.category}
                     onClick={() => onOpenAlbum(sub)}
-                    className="group cursor-pointer rounded-2xl bg-clay-bg dark:bg-espresso-bg border border-clay-border dark:border-espresso-border shadow-xs hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col hover:border-clay-accent/60 dark:hover:border-espresso-accent/60"
+                    onContextMenu={preventMediaAction}
+                    className="protected-media group cursor-pointer rounded-2xl bg-clay-bg dark:bg-espresso-bg border border-clay-border dark:border-espresso-border shadow-xs hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col hover:border-clay-accent/60 dark:hover:border-espresso-accent/60"
                   >
                     <div className="relative aspect-[16/10] w-full overflow-hidden bg-clay-surface dark:bg-espresso-surface">
-                      <img
+                      <ProtectedImage
                         src={coverUrl}
                         alt={sub.title}
                         loading="lazy"
@@ -366,17 +368,18 @@ export default function AlbumsSection({ photos = [], onOpenAlbum }) {
                 <div
                   key={folder.id}
                   onClick={() => handleMasterClick(folder)}
-                  className="group cursor-pointer rounded-2xl bg-clay-card dark:bg-espresso-surface border border-clay-border dark:border-espresso-border shadow-xs hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col hover:border-clay-accent/50 dark:hover:border-espresso-accent/50"
+                  onContextMenu={preventMediaAction}
+                  className="protected-media group cursor-pointer rounded-2xl bg-clay-card dark:bg-espresso-surface border border-clay-border dark:border-espresso-border shadow-xs hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col hover:border-clay-accent/50 dark:hover:border-espresso-accent/50"
                 >
                   {/* Clean 16:10 Cover Photo Frame */}
                   <div className="relative aspect-[16/10] w-full overflow-hidden bg-clay-surface dark:bg-espresso-bg">
-                    <img
+                    <ProtectedImage
                       src={coverUrl}
                       alt={folder.title}
                       loading="lazy"
                       className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-colors" />
+                    <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-colors pointer-events-none" />
 
                     {/* Photo Count & Collection Badge on Top Right */}
                     <div className="absolute top-3.5 right-3.5 z-10">
