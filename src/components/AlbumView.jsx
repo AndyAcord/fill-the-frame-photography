@@ -67,11 +67,13 @@ export default function AlbumView({ album, onBack, onSelectPhoto }) {
               <div
                 key={photo.id || index}
                 onClick={() => onSelectPhoto(photo, index, photos)}
-                onContextMenu={preventMediaAction}
-                className="protected-media group relative cursor-pointer overflow-hidden rounded-xl bg-clay-card dark:bg-espresso-surface border border-clay-border dark:border-espresso-border shadow-2xs transition-all duration-300 hover:border-clay-accent/60 dark:hover:border-espresso-accent/60 hover:shadow-md hover:scale-[1.015]"
+                className="group relative cursor-pointer overflow-hidden rounded-xl bg-clay-card dark:bg-espresso-surface border border-clay-border dark:border-espresso-border shadow-2xs transition-all duration-300 hover:border-clay-accent/60 dark:hover:border-espresso-accent/60 hover:shadow-md hover:scale-[1.015]"
               >
                 {/* 4:3 Aspect Ratio Container */}
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-clay-surface dark:bg-espresso-bg">
+                <div
+                  onContextMenu={preventMediaAction}
+                  className="protected-media relative aspect-[4/3] w-full overflow-hidden bg-clay-surface dark:bg-espresso-bg"
+                >
                   <ProtectedImage
                     src={thumbUrl}
                     alt={cleanTitle || title}

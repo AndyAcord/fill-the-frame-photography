@@ -320,10 +320,12 @@ export default function AlbumsSection({ photos = [], onOpenAlbum }) {
                   <div
                     key={sub.category}
                     onClick={() => onOpenAlbum(sub)}
-                    onContextMenu={preventMediaAction}
-                    className="protected-media group cursor-pointer rounded-2xl bg-clay-bg dark:bg-espresso-bg border border-clay-border dark:border-espresso-border shadow-xs hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col hover:border-clay-accent/60 dark:hover:border-espresso-accent/60"
+                    className="group cursor-pointer rounded-2xl bg-clay-bg dark:bg-espresso-bg border border-clay-border dark:border-espresso-border shadow-xs hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col hover:border-clay-accent/60 dark:hover:border-espresso-accent/60"
                   >
-                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-clay-surface dark:bg-espresso-surface">
+                    <div
+                      onContextMenu={preventMediaAction}
+                      className="protected-media relative aspect-[16/10] w-full overflow-hidden bg-clay-surface dark:bg-espresso-surface"
+                    >
                       <ProtectedImage
                         src={coverUrl}
                         alt={sub.title}
@@ -368,11 +370,13 @@ export default function AlbumsSection({ photos = [], onOpenAlbum }) {
                 <div
                   key={folder.id}
                   onClick={() => handleMasterClick(folder)}
-                  onContextMenu={preventMediaAction}
-                  className="protected-media group cursor-pointer rounded-2xl bg-clay-card dark:bg-espresso-surface border border-clay-border dark:border-espresso-border shadow-xs hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col hover:border-clay-accent/50 dark:hover:border-espresso-accent/50"
+                  className="group cursor-pointer rounded-2xl bg-clay-card dark:bg-espresso-surface border border-clay-border dark:border-espresso-border shadow-xs hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col hover:border-clay-accent/50 dark:hover:border-espresso-accent/50"
                 >
                   {/* Clean 16:10 Cover Photo Frame */}
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-clay-surface dark:bg-espresso-bg">
+                  <div
+                    onContextMenu={preventMediaAction}
+                    className="protected-media relative aspect-[16/10] w-full overflow-hidden bg-clay-surface dark:bg-espresso-bg"
+                  >
                     <ProtectedImage
                       src={coverUrl}
                       alt={folder.title}

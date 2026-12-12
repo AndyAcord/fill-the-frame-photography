@@ -31,16 +31,6 @@ export const metadata = {
     description: 'Photographing Anything and Everything. Anywhere and Everywhere. Fine art landscapes, wildlife, portraits, and macro photography by Andrew Acord.',
     creator: '@acordandrew',
   },
-  manifest: '/manifest.json',
-  icons: {
-    icon: '/favicon.ico',
-    apple: '/apple-touch-icon.png',
-  },
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: 'black-translucent',
-    title: 'Fill The Frame',
-  },
 };
 
 export const viewport = {
@@ -54,14 +44,13 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className="dark">
       <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <link rel="manifest" href="/manifest.json" />
+        <link rel="icon" href="/favicon.ico" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="Fill The Frame" />
         <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="theme-color" content="#231a15" />
         <script
           dangerouslySetInnerHTML={{
             __html: `

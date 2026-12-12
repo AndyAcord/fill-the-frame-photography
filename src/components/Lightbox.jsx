@@ -67,10 +67,7 @@ export default function Lightbox({ photo, currentIndex, totalPhotos, onClose, on
     photo.gps;
 
   return (
-    <div
-      onContextMenu={preventMediaAction}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#140e0b]/96 backdrop-blur-xl animate-in fade-in duration-200"
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#140e0b]/96 backdrop-blur-xl animate-in fade-in duration-200">
       {/* Top Header Bar */}
       <div
         className="absolute top-0 inset-x-0 z-30 flex items-center justify-between px-4 sm:px-6 pb-4 sm:pb-6 bg-gradient-to-b from-[#140e0b]/90 via-[#140e0b]/40 to-transparent pointer-events-none"
@@ -137,8 +134,7 @@ export default function Lightbox({ photo, currentIndex, totalPhotos, onClose, on
 
       {/* Main Image Stage */}
       <div
-        className="protected-media relative w-full h-full flex items-center justify-center p-4 sm:p-8 select-none overflow-auto"
-        onContextMenu={preventMediaAction}
+        className="relative w-full h-full flex items-center justify-center p-4 sm:p-8 overflow-auto"
         onClick={(e) => {
           if (e.target === e.currentTarget) {
             onClose();

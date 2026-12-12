@@ -78,11 +78,13 @@ export default function Hero({ photos = [] }) {
   return (
     <section
       aria-label="Hero Landscape Banner"
-      onContextMenu={preventMediaAction}
-      className="protected-media relative w-full overflow-hidden flex items-center justify-center select-none bg-clay-surface/30 dark:bg-espresso-bg"
+      className="relative w-full overflow-hidden flex items-center justify-center bg-clay-surface/30 dark:bg-espresso-bg"
     >
       {/* Background Slides with Natural Aspect Ratio & Height (w-full h-auto max-h-[540px]) */}
-      <div className="relative w-full flex items-center justify-center">
+      <div
+        onContextMenu={preventMediaAction}
+        className="protected-media relative w-full flex items-center justify-center select-none"
+      >
         {landscapeSlides.map((slide, index) => {
           const isActive = index === currentIndex;
           const fullUrl = getSafeImageUrl(slide.full);

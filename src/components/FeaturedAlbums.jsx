@@ -132,11 +132,13 @@ export default function FeaturedAlbums({ albums = [], onOpenAlbum }) {
               <div
                 key={album.category}
                 onClick={() => onOpenAlbum(album)}
-                onContextMenu={preventMediaAction}
-                className="protected-media group cursor-pointer rounded-2xl bg-clay-card dark:bg-espresso-surface border border-clay-border dark:border-espresso-border shadow-xs hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col"
+                className="group cursor-pointer rounded-2xl bg-clay-card dark:bg-espresso-surface border border-clay-border dark:border-espresso-border shadow-xs hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col"
               >
                 {/* 16:10 Cover Frame */}
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-clay-surface dark:bg-espresso-bg">
+                <div
+                  onContextMenu={preventMediaAction}
+                  className="protected-media relative aspect-[16/10] w-full overflow-hidden bg-clay-surface dark:bg-espresso-bg"
+                >
                   <ProtectedImage
                     src={coverUrl}
                     alt={album.title}
