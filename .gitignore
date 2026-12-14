@@ -51,3 +51,9 @@ public/photos/**/*.raw
 
 # Ensure WebP assets in public/photos are always tracked
 !public/photos/**/*.webp
+
+# Local Dropbox matching cache, staging folders, and match reports
+.dropbox_match_cache/
+dropbox_staging/
+dropbox_match_report.json
+dropbox_match_report.md

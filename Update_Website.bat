@@ -9,8 +9,17 @@ echo   Fill The Frame Photography - Update, Build ^& Deploy
 echo ========================================================
 echo.
 
-:: Step 1: Sync photos and update photos.json
-echo [1/5] Synchronizing photos and generating WebP renditions...
+:: Step 1: Promote any reviewed staged photos (if present) and sync photos/photos.json
+echo [1/5] Promoting reviewed staged photos and synchronizing WebP renditions...
+if exist dropbox_staging (
+    python match_dropbox_local.py --promote-staging
+    if %ERRORLEVEL% NEQ 0 (
+        echo.
+        echo [ERROR] Promoting staged photos failed. Please check the error above.
+        pause
+        exit /b %ERRORLEVEL%
+    )
+)
 python sync_photos.py
 if %ERRORLEVEL% NEQ 0 (
     echo.
@@ -59,7 +68,7 @@ if %ERRORLEVEL% NEQ 0 (
 )
 
 :: Also stage core repository files and scripts if modified
-git add -A src/ .gitignore next.config.mjs Update_Website.bat sync_photos.py package.json package-lock.json README.md
+git add -A src/ .gitignore next.config.mjs Update_Website.bat sync_photos.py match_dropbox_local.py package.json package-lock.json README.md
 
 :: Step 5: Commit with timestamped message and push to GitHub
 echo.
